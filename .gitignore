@@ -49,3 +49,4 @@ filings_demo/
 /postman/
 test/data/pdf/
 test/data/edinet/raw/
+/vignette/*.pdf

@@ -198,7 +198,7 @@ set_config(cache_ttl = 3600, cache_max_age = 30*24*3600)  # re-fetch hourly, kee
 
 ## Vignette
 
-[EDGAR.jl: the SEC's filings and their numbers](vignette/EDGAR.pdf)
+[EDGAR.jl: the SEC's filings and their numbers](vignette/EDGAR.tex), its LaTeX source: Pollis compiles it in Help > Documentation > Package Vignettes.
 
 ## Documentation
 
