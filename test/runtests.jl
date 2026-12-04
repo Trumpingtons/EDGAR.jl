@@ -223,6 +223,85 @@ end
           ["Item 2.02", "Item 9.01", "Press Release"]
 end
 
+@testset "insider transactions: Form 4 ownership XML (offline)" begin
+    # A joint filing of two owners: a sale under a 10b5-1 plan with a weighted-average price footnote,
+    # a holding held indirectly, and an RSU settlement whose exercise price is left to a footnote.
+    xml = """<?xml version="1.0"?>
+    <ownershipDocument>
+      <documentType>4</documentType>
+      <periodOfReport>2026-10-15</periodOfReport>
+      <issuer><issuerCik>0000000001</issuerCik><issuerName>Example Corp</issuerName><issuerTradingSymbol>EXM</issuerTradingSymbol></issuer>
+      <reportingOwner>
+        <reportingOwnerId><rptOwnerCik>0000000002</rptOwnerCik><rptOwnerName>Doe Jane</rptOwnerName></reportingOwnerId>
+        <reportingOwnerRelationship><isDirector>0</isDirector><isOfficer>1</isOfficer><officerTitle>CFO</officerTitle></reportingOwnerRelationship>
+      </reportingOwner>
+      <reportingOwner>
+        <reportingOwnerId><rptOwnerCik>0000000003</rptOwnerCik><rptOwnerName>Doe Family Trust</rptOwnerName></reportingOwnerId>
+        <reportingOwnerRelationship><isTenPercentOwner>true</isTenPercentOwner></reportingOwnerRelationship>
+      </reportingOwner>
+      <aff10b5One>true</aff10b5One>
+      <nonDerivativeTable>
+        <nonDerivativeTransaction>
+          <securityTitle><value>Common Stock</value></securityTitle>
+          <transactionDate><value>2026-10-15</value></transactionDate>
+          <transactionCoding><transactionFormType>4</transactionFormType><transactionCode>S</transactionCode><equitySwapInvolved>false</equitySwapInvolved></transactionCoding>
+          <transactionAmounts>
+            <transactionShares><value>1,500</value></transactionShares>
+            <transactionPricePerShare><value>42.5</value><footnoteId id="F1"/></transactionPricePerShare>
+            <transactionAcquiredDisposedCode><value>D</value></transactionAcquiredDisposedCode>
+          </transactionAmounts>
+          <postTransactionAmounts><sharesOwnedFollowingTransaction><value>8500</value></sharesOwnedFollowingTransaction></postTransactionAmounts>
+          <ownershipNature><directOrIndirectOwnership><value>D</value></directOrIndirectOwnership></ownershipNature>
+        </nonDerivativeTransaction>
+        <nonDerivativeHolding>
+          <securityTitle><value>Common Stock</value></securityTitle>
+          <postTransactionAmounts><sharesOwnedFollowingTransaction><value>2000</value></sharesOwnedFollowingTransaction></postTransactionAmounts>
+          <ownershipNature><directOrIndirectOwnership><value>I</value></directOrIndirectOwnership><natureOfOwnership><value>By Trust</value></natureOfOwnership></ownershipNature>
+        </nonDerivativeHolding>
+      </nonDerivativeTable>
+      <derivativeTable>
+        <derivativeTransaction>
+          <securityTitle><value>Restricted Stock Unit</value></securityTitle>
+          <conversionOrExercisePrice><footnoteId id="F2"/></conversionOrExercisePrice>
+          <transactionDate><value>2026-10-15</value></transactionDate>
+          <transactionCoding><transactionFormType>4</transactionFormType><transactionCode>M</transactionCode><equitySwapInvolved>false</equitySwapInvolved></transactionCoding>
+          <transactionAmounts>
+            <transactionShares><value>300</value></transactionShares>
+            <transactionPricePerShare><footnoteId id="F2"/></transactionPricePerShare>
+            <transactionAcquiredDisposedCode><value>D</value></transactionAcquiredDisposedCode>
+          </transactionAmounts>
+          <exerciseDate><footnoteId id="F3"/></exerciseDate>
+          <expirationDate><footnoteId id="F3"/></expirationDate>
+          <underlyingSecurity><underlyingSecurityTitle><value>Common Stock</value></underlyingSecurityTitle><underlyingSecurityShares><value>300</value></underlyingSecurityShares></underlyingSecurity>
+          <postTransactionAmounts><sharesOwnedFollowingTransaction><value>900</value></sharesOwnedFollowingTransaction></postTransactionAmounts>
+          <ownershipNature><directOrIndirectOwnership><value>D</value></directOrIndirectOwnership></ownershipNature>
+        </derivativeTransaction>
+      </derivativeTable>
+      <footnotes>
+        <footnote id="F1">Weighted average price;
+          trades from 42.10 to 42.90.</footnote>
+        <footnote id="F2">Each RSU converts into one share.</footnote>
+        <footnote id="F3">Vests in four equal installments.</footnote>
+      </footnotes>
+    </ownershipDocument>"""
+    rows = EDGAR.parse_insider_transactions(xml; accession = "0000000002-26-000001")
+    header = ("4", "0000000002-26-000001", Date(2026, 10, 15), "0000000001", "Example Corp", "EXM",
+              "0000000002; 0000000003", "Doe Jane; Doe Family Trust", "Officer; 10% Owner", "CFO", true)
+    @test [Tuple(r) for r in rows] == [
+        (header..., false, false, "Common Stock", Date(2026, 10, 15), "S",
+         "Open market or private sale of non-derivative or derivative security", false, "D", 1500.0, 42.5, 8500.0,
+         "D", "", missing, missing, missing, "", missing, "F1: Weighted average price; trades from 42.10 to 42.90."),
+        (header..., false, true, "Common Stock", missing, "", "", missing, "", missing, missing, 2000.0,
+         "I", "By Trust", missing, missing, missing, "", missing, ""),
+        (header..., true, false, "Restricted Stock Unit", Date(2026, 10, 15), "M",
+         "Exercise or conversion of derivative security exempted pursuant to Rule 16b-3", false, "D", 300.0, missing, 900.0,
+         "D", "", missing, missing, missing, "Common Stock", 300.0,
+         "F2: Each RSU converts into one share.\nF3: Vests in four equal installments.")]
+    # The raw XML of a Form 3/4/5 is the primary document without the XSL folder that renders it
+    @test EDGAR._ownership_xml_url("https://www.sec.gov/Archives/edgar/data/320193/000114036126046868/xslF345X06/form4.xml") ==
+          "https://www.sec.gov/Archives/edgar/data/320193/000114036126046868/form4.xml"
+end
+
 @testset "picker: select_section / select_sections (offline)" begin
     # Drive the picker server headlessly: a fake `opener` POSTs selections to the
     # local endpoint instead of launching a browser. No network involved.

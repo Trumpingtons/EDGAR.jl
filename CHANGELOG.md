@@ -3,7 +3,20 @@
 Notable changes to EDGAR.jl. Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.8.1] - 2026-12-04
+
+### Added
+
+- **`insider_transactions` — Forms 3, 4 and 5.** Reads a Form 3, 4 or 5, or its amendment, from its XML
+  `ownershipDocument` into a row table: one row per line of Table I (shares) and Table II (options, RSUs,
+  warrants), transactions and holdings alike, with the issuer, the reporting owners and their relationship,
+  the Rule 10b5-1 box, the transaction code and its meaning (`INSIDER_CODES`, from the instructions of
+  Form 4), shares, price, shares owned after, direct or indirect ownership, the derivative terms, and the
+  text of the footnotes each line refers to. By accession, from a fetched `Filing`, or for a filer's last 100
+  such forms (`insider_transactions(cik; forms, startdate, enddate, from)`); `parse_insider_transactions`
+  parses XML text. A joint filing's owners share one row per line, so its lines are not counted twice.
+
+## [0.8.0] - 2026-11-14
 
 ### Added
 
@@ -52,7 +65,7 @@ versions follow [SemVer](https://semver.org/).
   utilities, asset managers, BDCs, and micro-caps), the five face statements, and the
   10-K / 10-Q / 20-F / 40-F / 10-K-A forms.
 
-## [0.8.0]
+### Earlier in 0.8.0
 
 - Interactive picker, native bulk XBRL extraction, 4-layer export
   (iXBRL / Markdown / Facts JSON / DuckDB), the 3-table warehouse, concept standardization,

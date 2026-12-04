@@ -3577,8 +3577,8 @@ portfolio-level extraction is \emph{not implemented yet}.
 
 \subsection{Insiders (officers and directors)}
 Individuals subject to Section~16 reporting --- a company's officers and directors --- who report their
-holdings and trades on \textbf{Forms 3, 4 and 5}, useful for tracking insider activity. Discovery works;
-fact-level extraction of these forms is \emph{not implemented yet}.
+holdings and trades on \textbf{Forms 3, 4 and 5}, useful for tracking insider activity. Each form is read
+line by line from its XML by \texttt{insider\_transactions} (\S\ref{sec:api-insider}).
 
 \subsection{Significant owners}
 Beneficial owners crossing the 5\,\% threshold, filing \textbf{Schedule 13D} (intent to influence) or
@@ -3720,7 +3720,7 @@ Filed when an investor acquires more than 5\% of a company's shares and intends 
 A simplified alternative to Schedule 13D for passive investors who acquire more than 5\% of a company's shares without seeking to influence management or control of the company.
 
 \subsubsection{Form 4}
-Reports purchases and sales of company securities by directors, officers, and beneficial owners holding more than 10\% of the company's shares. Useful for tracking insider trading activity.
+Reports purchases and sales of company securities by directors, officers, and beneficial owners holding more than 10\% of the company's shares. Useful for tracking insider trading activity. \texttt{insider\_transactions} reads Forms 3, 4 and 5 and their amendments into rows (\S\ref{sec:api-insider}).
 
 \subsection{Holdings of Institutional Investors}\label{hii}
 
@@ -8625,6 +8625,25 @@ accessor and shaped for a \texttt{Tables.jl} row table.
 \texttt{press\_releases(f::Filing)}. It carries the filing provenance (\texttt{cik}, \texttt{accession},
 \texttt{url}) alongside the exhibit's \texttt{document} name, \texttt{description}, and \texttt{type} (e.g.\
 \texttt{EX-99.1}). Its rendered body comes from \texttt{press\_release\_text} / \texttt{press\_release\_html}.
+
+\subsection{Insider transactions}
+\label{sec:api-insider}
+
+\noindent The lines of a Form 3, 4 or 5, returned by \texttt{insider\_transactions(cik, accession)},
+\texttt{insider\_transactions(f::Filing)} or, for a filer's last 100 such forms, \texttt{insider\_transactions(cik;
+forms, startdate, enddate, from)}, and parsed from the XML by \texttt{parse\_insider\_transactions}. One row per line
+of Table~I (non-derivative securities) and Table~II (derivative securities), transactions and holdings alike,
+with the filing's header on each: \texttt{form}, \texttt{accession}, \texttt{period}, \texttt{issuer\_cik},
+\texttt{issuer}, \texttt{ticker}, \texttt{owner\_cik}, \texttt{owner}, \texttt{relationship},
+\texttt{officer\_title} (in a joint filing, every reporting owner's, joined with \texttt{"; "}) and
+\texttt{plan\_10b5\_1}; then \texttt{derivative}, \texttt{holding}, \texttt{security}, \texttt{date},
+\texttt{code} with \texttt{code\_meaning} (the transaction codes of the instructions of Form~4, kept in
+\texttt{INSIDER\_CODES}), \texttt{equity\_swap}, \texttt{acquired\_disposed}, \texttt{shares}, \texttt{price},
+\texttt{shares\_after}, \texttt{ownership}, \texttt{nature}; for derivative securities \texttt{exercise\_price},
+\texttt{exercise\_date}, \texttt{expiration\_date}, \texttt{underlying}, \texttt{underlying\_shares}; and the
+\texttt{footnotes} the line refers to. A value the filer left out is \texttt{missing}, and its footnote usually
+says why. Amendments are asked for on their own (\texttt{forms = ["3/A", "4/A", "5/A"]}): given original forms and
+amendments together, the SEC's full-text search returns only the amendments.
 
 \section{Fund and REIT Portfolio Types}
 \label{sec:api-portfolio-types}

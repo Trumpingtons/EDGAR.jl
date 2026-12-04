@@ -42,6 +42,7 @@ include("filing_systems/sec/subsidiaries.jl")    # 🔵 EX-21 subsidiary-list ex
 include("filing_systems/sec/current_report.jl")  # 🔵 8-K / 6-K press-release + exhibit discovery
 include("filing_systems/sec/auditor.jl")    # 🔵 _sec_auditor(::Filing): SEC reader behind auditor() — AuditorInfo from DEI XBRL facts
 include("filing_systems/sec/sixk.jl")       # 🔵 SEC Form 6-K cover-page metadata (sixk_cover) — per-form SEC accessor
+include("filing_systems/sec/insider.jl")    # 🔵 SEC Forms 3/4/5 ownership XML → insider transactions and holdings (insider_transactions)
 include("core/taxonomy/vocab_usgaap.jl")    # 🟢 us-gaap classification vocabulary
 include("core/taxonomy/vocab_ifrs.jl")      # 🟢 ifrs-full classification vocabulary (shared across IFRS regimes)
 include("core/taxonomy/vocab_ukgaap.jl")    # 🟢 UK GAAP / FRC classification vocabulary (Companies House FRS 101/102/105)
@@ -123,6 +124,7 @@ export FilingSystem, SEC, ESEF, CompaniesHouse, EDINET, EDINETApi, DART, OpenDAR
        profile, cik,
        subsidiaries, Subsidiary, parse_subsidiaries, auditor, AuditorInfo,
        press_releases, PressRelease, press_release_html, press_release_text, exhibits, sixk_cover,
+       insider_transactions, parse_insider_transactions, INSIDER_CODES,
        extract_items_from_sections,
        TwentyF, tf_items, tf_section,
        TenK, tk_items, tk_section,
