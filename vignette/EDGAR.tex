@@ -1,59 +1,39 @@
 % Pollis Domain Packages: SEC EDGAR filings and XBRL data (EDGAR.jl) -- draft 1 (28 October 2026)
 % Compile with: latexmk -pdf EDGAR.tex && latexmk -c
-\input{newmethods_style}
+\documentclass{pollis}
+\title{EDGAR.jl: the SEC's filings and their numbers}
+\subtitle{What American companies file with the Securities and Exchange Commission, read into Julia: their filing
+   histories, every number they have tagged in XBRL, the text of their filings, item by item.}
+\kicker{Company Filings}
+\series{Domain Packages}
+\author{2026 Antonio Saragga Seabra}
+\date{Draft, 28 October 2026}
+\license{\href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}}
+\contact{contact@pollis.org}
+\credit{Package written and tested with Claude Code (Anthropic) in Pollis.}
 
-% A package Pollis needs for a panel of its own, not one that reproduces a paper: its own header, key facts and credit
-\renewcommand{\nmdate}{28 October 2026}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Domain Packages\enspace·\enspace\nmtheme}
-\renewcommand{\nmhead}[3]{%
-  \renewcommand{\nmtheme}{#1}%
-  \thispagestyle{fancy}%
-  \begin{minipage}[c]{13mm}\pollislogo{11mm}\end{minipage}%
-  \begin{minipage}[c]{\dimexpr\linewidth-13mm\relax}
-    {\color{navy}\Large\bfseries Pollis}\enspace{\color{soft}Domain Packages}\hfill
-    {\color{deepamber}\small\bfseries\MakeUppercase{#1}}
-  \end{minipage}\par\vspace{7mm}
-  {\color{navy}\fontsize{22}{26}\selectfont\bfseries #2}\par\vspace{4pt}
-  {\color{soft}\large #3}\par\vspace{5mm}}
-\renewcommand{\factsheet}[4]{%
-  \begin{tcolorbox}[enhanced, colback=pale, colframe=pale, boxrule=0pt, sharp corners,
-    left=7pt, right=7pt, top=5pt, bottom=5pt, fontupper=\small]
-  \begin{tabularx}{\linewidth}{@{}>{\leavevmode\bfseries\color{navy}}p{27mm}>{\leavevmode}X@{}}
-  In Pollis & #1\\
-  Missing in Julia & #2\\
-  Package & #3\\
-  Tests & #4
-  \end{tabularx}
-  \end{tcolorbox}}
-\renewcommand{\nmcredit}{%
-  \par\vfill
-  \begin{minipage}[b]{0.78\linewidth}\footnotesize\color{soft}
-  Package written and tested with Claude Code (Anthropic) in Pollis.\par
-  \textcopyright\ 2026 Antonio Saragga Seabra\enspace·\enspace Licensed under \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}\enspace·\enspace Draft, \nmdate
-  \end{minipage}\hfill
-  \begin{minipage}[b]{0.18\linewidth}\raggedleft\pollislogo{9mm}\par\vspace{2pt}{\footnotesize contact@pollis.org}\end{minipage}}
 
+
+\setcounter{secnumdepth}{0}
 
 \begin{document}
 \emergencystretch=3em
 
-\nmhead{Company Filings}
-  {EDGAR.jl: the SEC's filings and their numbers}
-  {What American companies file with the Securities and Exchange Commission, read into Julia: their filing
-   histories, every number they have tagged in XBRL, the text of their filings, item by item.}
+\maketitle
 
-\factsheet
-  {The \emph{US SEC EDGAR} panel, in Explore > Access Data Libraries: submissions, company facts, company
-   concept, frames and full-text search, with the contact the SEC requires set once with \emph{Set contact}.}
-  {a client for EDGAR's REST APIs that sends the User-Agent the SEC asks for, and readers that turn a filing into
-   its items and its statements. Python has edgartools; Julia had ScrapeSEC.jl, which downloads the filing
-   documents in bulk but does not read them.}
-  {\fn{EDGAR.jl} 0.8.0, from GitHub:\newline \fn{Pkg.add(url = "https://github.com/Trumpingtons/EDGAR.jl")}.}
-  {an offline suite, on saved filings and responses, that sends nothing to the SEC; and comparisons with
-   edgartools on live filings: the items of eleven 10-Ks, GE's 10-K and nine 20-Fs to the character, and the face
-   statements of 50 filers of unusual kinds, 386 of 389 values.}
+\begin{factsheet}
+\fact{In Pollis}{The \emph{US SEC EDGAR} panel, in Explore > Access Data Libraries: submissions, company facts, company
+  concept, frames and full-text search, with the contact the SEC requires set once with \emph{Set contact}.}
+\fact{Missing in Julia}{a client for EDGAR's REST APIs that sends the User-Agent the SEC asks for, and readers that turn a filing into
+  its items and its statements. Python has edgartools; Julia had ScrapeSEC.jl, which downloads the filing
+  documents in bulk but does not read them.}
+\fact{Package}{\fn{EDGAR.jl} 0.8.0, from GitHub:\newline \fn{Pkg.add(url = "https://github.com/Trumpingtons/EDGAR.jl")}.}
+\fact{Tests}{an offline suite, on saved filings and responses, that sends nothing to the SEC; and comparisons with
+  edgartools on live filings: the items of eleven 10-Ks, GE's 10-K and nine 20-Fs to the character, and the face
+  statements of 50 filers of unusual kinds, 386 of 389 values.}
+\end{factsheet}
 
-\nmsection{Why a package}
+\section{Why a package}
 EDGAR, the SEC's Electronic Data Gathering, Analysis and Retrieval system, holds the filings of the companies,
 funds and insiders it regulates, searchable by their text from 2001 on: annual reports (10-K), quarterly reports (10-Q), current reports
 (8-K), the annual reports of foreign issuers (20-F, 40-F), and many more. Since 2009 the financial statements
@@ -66,7 +46,7 @@ document, it reads the items (\emph{Item 1A.\ Risk Factors}, \emph{Item 7.\ Mana
 statements, with the algorithms of edgartools (\nmcite{edgartools}{Gunning, edgartools}) translated line for
 line.
 
-\nmsub{Where it is used}
+\subsection{Where it is used}
 \begin{itemize}
   \item \textbf{Accounting and finance research.} A firm's reported numbers over time, or one number across
     every filer for one period, without a commercial database.
@@ -76,7 +56,7 @@ line.
     it.
 \end{itemize}
 
-\nmsection{The contact}
+\section{The contact}
 The SEC asks every program that reads EDGAR to send a User-Agent that names the person or organisation and
 gives an email address, and to stay under ten requests a second (\nmcite{sec-access}{SEC, Accessing EDGAR
 Data}); a request without one gets HTTP 403. EDGAR.jl takes the contact, on every request, from
@@ -88,7 +68,7 @@ Pollis keeps it in VS Code's Secret Storage, encrypted by the operating system, 
 each Julia REPL and terminal it starts, as \fn{SEC\_USER\_AGENT}, without writing it to a file or into the
 code. The panel's examples begin with \fn{using EDGAR} and nothing else: the contact is already there.
 
-\nmsection{What it reads}
+\section{What it reads}
 A CIK, the SEC's Central Index Key, identifies a filer; every function takes it as a number or a string, with or
 without its leading zeros (320193 or \fn{"0000320193"} for Apple).
 \begin{valuetable}{@{}>{\raggedright\arraybackslash}p{56mm}>{\raggedright\arraybackslash}X@{}}
@@ -110,8 +90,8 @@ pass \fn{from = 100, 200, \dots} for the next pages. The rows are vectors of nam
 reader takes them. Beyond the SEC, the package reads the filing systems of other countries (the ESEF reports of
 the European Union, Companies House, EDINET, DART and others); this vignette is about the SEC.
 
-\nmsection{A worked example}
-\nmsub{Apple's net income, a fact a year}
+\section{A worked example}
+\subsection{Apple's net income, a fact a year}
 \begin{nbox}{}
 \ttfamily\small
 using EDGAR\hfill \# the contact comes from Set contact\\
@@ -126,7 +106,7 @@ fits each calendar period, so the filter keeps one fact a year. Apple's year end
 (\fn{xbrl\_frames("us-gaap", "Assets", "USD", "CY2022Q4I")}): a trailing \fn{I} asks for an instant, a balance at
 the end of the period, and no \fn{I} for a flow over it.
 
-\nmsub{When a filing was accepted}
+\subsection{When a filing was accepted}
 The submissions API, \fn{data.sec.gov/submissions}, gives each filing's \fn{acceptanceDateTime} as UTC, but it is
 New York time plus twice New York's offset: four hours late in summer, five in winter. EDGAR's own filing index
 pages and Atom feeds give the right time. \fn{filings\_by\_cik} takes the offset back out, with New York's
@@ -139,13 +119,13 @@ daylight-saving rules:
 The rows are two of Apple's filings, out of nine checked against their index pages. For an event study of
 filings, the difference is the difference between after the close and the next morning.
 
-\nmsection{What the tests show}
-\nmsub{Offline}
+\section{What the tests show}
+\subsection{Offline}
 \fn{test/runtests.jl} runs on saved filings and responses in \fn{test/data} and sends no request to the SEC: the
 CIK forms, the acceptance times above, the readers of items and tables, the XBRL parsers, the classification of
 statements, the cache. It needs no contact, so it runs in continuous integration.
 
-\nmsub{Against edgartools}
+\subsection{Against edgartools}
 On live filings, EDGAR.jl was compared with edgartools 5.39 (Python):
 \begin{valuetable}{@{}>{\raggedright\arraybackslash}p{62mm}>{\raggedright\arraybackslash}X@{}}
 \textbf{Compared} & \textbf{Result}\\\midrule
@@ -168,7 +148,7 @@ minus sign, through the label of its presentation. 71 of the 72 filers checked d
 classify = true)} now gives the numbers as the statements show them, and \fn{classify = false} as stored, as
 \fn{company\_facts} does.
 
-\nmsection{Still open}
+\section{Still open}
 \begin{itemize}
   \item \textbf{Some layouts.} Neither package finds the items of Tesla's 10-K; in a 20-F of 53 MB (Santander)
     EDGAR.jl finds 3 items, and both packages take minutes to read it.
@@ -178,7 +158,7 @@ classify = true)} now gives the numbers as the statements show them, and \fn{cla
     statements is in the package but not yet in the panel.
 \end{itemize}
 
-\nmsection{References}
+\section{References}
 {\footnotesize\sloppy
 \nmref{edgartools}{Gunning, D. edgartools: a Python library for SEC EDGAR filings (MIT). \url{https://github.com/dgunning/edgartools}}
 \nmref{sec-access}{U.S. Securities and Exchange Commission. Accessing EDGAR Data: fair access and the User-Agent. \url{https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data}}
@@ -186,5 +166,5 @@ classify = true)} now gives the numbers as the statements show them, and \fn{cla
 \nmref{software}{Software: HTTP.jl, JSON3.jl, EzXML.jl, OrderedCollections.jl and ZipArchives.jl (MIT); concept mappings vendored from edgartools (MIT).}
 }
 
-\nmcredit
+\makecredit
 \end{document}
